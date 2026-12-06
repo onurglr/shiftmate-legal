@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>ShiftMate</title>
+  <style>
+    :root { color-scheme: light dark; background: #f7f8fb; color: #192330; }
+    body { font: 1rem/1.65 system-ui, sans-serif; margin: 0; }
+    main { max-width: 44rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); }
+    h1, h2 { line-height: 1.2; }
+    h1 { margin: 1rem 0 .5rem; }
+    h2 { font-size: 1.2rem; }
+    section { border-top: 1px solid #d7dee6; margin-top: 1.5rem; }
+    p { white-space: pre-line; overflow-wrap: anywhere; }
+    a { color: #155091; }
+    .updated { color: #4b5969; }
+    @media (prefers-color-scheme: dark) {
+      :root { background: #121922; color: #e9edf4; }
+      section { border-color: #3b4551; }
+      a { color: #9dccff; }
+      .updated { color: #b8c2cf; }
+    }
+    main { text-align: center; padding-top: 18vh; }
+    .open { display: inline-block; margin-top: 1rem; padding: .85rem 2rem; border-radius: 999px; background: #0E3B3C; color: #fff; font-weight: 700; text-decoration: none; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title"></h1>
+    <p id="body"></p>
+    <a id="open" class="open" hidden></a>
+  </main>
+  <script>
+    const text = {"en":{"title":"Email confirmed","body":"Your ShiftMate account is ready. Open the app on your phone and sign in.","button":"Open ShiftMate","errorTitle":"Link invalid or expired","errorBody":"Open ShiftMate, try to sign in and tap “Send again” to get a new confirmation email."},"de":{"title":"E-Mail bestätigt","body":"Dein ShiftMate-Konto ist bereit. Öffne die App auf deinem Handy und melde dich an.","button":"ShiftMate öffnen","errorTitle":"Link ungültig oder abgelaufen","errorBody":"Öffne ShiftMate, versuche dich anzumelden und tippe auf „Erneut senden“, um eine neue Bestätigungs-E-Mail zu erhalten."},"tr":{"title":"E-posta onaylandı","body":"ShiftMate hesabın hazır. Uygulamayı telefonunda aç ve giriş yap.","button":"ShiftMate’i aç","errorTitle":"Bağlantı geçersiz veya süresi dolmuş","errorBody":"ShiftMate’i aç, giriş yapmayı dene ve yeni onay e-postası için “Tekrar gönder”e dokun."}};
+    const query = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const preferred = [query.get('lang'), ...navigator.languages].map((l) => (l || '').slice(0, 2));
+    const lang = preferred.find((l) => l in text) || 'en';
+    const t = text[lang];
+    const failed = query.has('error') || hash.has('error');
+    const code = query.get('code');
+    document.documentElement.lang = lang;
+    document.title = (failed ? t.errorTitle : t.title) + ' · ShiftMate';
+    document.getElementById('title').textContent = failed ? t.errorTitle : t.title;
+    document.getElementById('body').textContent = failed ? t.errorBody : t.body;
+    // Only a well-formed code is handed to the app; nothing else from the URL is forwarded.
+    if (!failed && code && /^[A-Za-z0-9-]{1,128}$/.test(code)) {
+      const appUrl = 'shiftmate://confirm-email?code=' + code;
+      const open = document.getElementById('open');
+      open.href = appUrl;
+      open.textContent = t.button;
+      open.hidden = false;
+      if (/Android|iPhone|iPad/i.test(navigator.userAgent)) location.href = appUrl;
+    }
+  </script>
+</body>
+</html>
